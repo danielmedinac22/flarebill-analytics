@@ -21,6 +21,7 @@ export const ChargeCompletedSchema = z.object({
     chargeId: z.string().min(1),
     amountCents: Cents,
     currency: Currency,
+    type: z.enum(['first', 'recurring']),
   }),
 });
 
