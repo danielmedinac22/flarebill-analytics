@@ -1,11 +1,13 @@
 import { z } from 'zod';
 import { UserId, Cents, Currency, Timestamp } from '../schemas/common';
+import { EventContext } from '../schemas/context';
 
 const PlanSlug = z.enum(['free', 'pro', 'enterprise']);
 
 export const CheckoutStartedSchema = z.object({
   type: z.literal('checkout.started'),
   occurredAt: Timestamp,
+  context: EventContext,
   payload: z.object({
     userId: UserId,
     planSlug: PlanSlug,
@@ -16,6 +18,7 @@ export const CheckoutStartedSchema = z.object({
 export const ChargeCompletedSchema = z.object({
   type: z.literal('charge.completed'),
   occurredAt: Timestamp,
+  context: EventContext,
   payload: z.object({
     userId: UserId,
     chargeId: z.string().min(1),
@@ -28,6 +31,7 @@ export const ChargeCompletedSchema = z.object({
 export const SubscriptionRenewedSchema = z.object({
   type: z.literal('subscription.renewed'),
   occurredAt: Timestamp,
+  context: EventContext,
   payload: z.object({
     userId: UserId,
     subscriptionId: z.string().min(1),
@@ -41,6 +45,7 @@ export const SubscriptionRenewedSchema = z.object({
 export const SubscriptionCancelledSchema = z.object({
   type: z.literal('subscription.cancelled'),
   occurredAt: Timestamp,
+  context: EventContext,
   payload: z.object({
     userId: UserId,
     subscriptionId: z.string().min(1),
