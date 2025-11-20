@@ -3,6 +3,7 @@ import { UserSignedUpSchema } from './user';
 import {
   CheckoutStartedSchema,
   ChargeCompletedSchema,
+  ChargeFailedSchema,
   SubscriptionRenewedSchema,
   SubscriptionCancelledSchema,
 } from './billing';
@@ -12,6 +13,7 @@ export const AnyEventSchema = z.discriminatedUnion('type', [
   UserSignedUpSchema,
   CheckoutStartedSchema,
   ChargeCompletedSchema,
+  ChargeFailedSchema,
   SubscriptionRenewedSchema,
   SubscriptionCancelledSchema,
   ReferralAttributedSchema,

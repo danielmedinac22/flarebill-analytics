@@ -28,6 +28,19 @@ export const ChargeCompletedSchema = z.object({
   }),
 });
 
+export const ChargeFailedSchema = z.object({
+  type: z.literal('charge.failed'),
+  occurredAt: Timestamp,
+  context: EventContext,
+  payload: z.object({
+    userId: UserId,
+    chargeId: z.string().min(1),
+    amountCents: Cents,
+    currency: Currency,
+    reason: z.string().min(1),
+  }),
+});
+
 export const SubscriptionRenewedSchema = z.object({
   type: z.literal('subscription.renewed'),
   occurredAt: Timestamp,
@@ -55,5 +68,6 @@ export const SubscriptionCancelledSchema = z.object({
 
 export type CheckoutStarted = z.infer<typeof CheckoutStartedSchema>;
 export type ChargeCompleted = z.infer<typeof ChargeCompletedSchema>;
+export type ChargeFailed = z.infer<typeof ChargeFailedSchema>;
 export type SubscriptionRenewed = z.infer<typeof SubscriptionRenewedSchema>;
 export type SubscriptionCancelled = z.infer<typeof SubscriptionCancelledSchema>;
