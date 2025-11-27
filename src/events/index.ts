@@ -7,7 +7,11 @@ import {
   SubscriptionRenewedSchema,
   SubscriptionCancelledSchema,
 } from './billing';
-import { ReferralAttributedSchema } from './referrals';
+import {
+  ReferralCreatedSchema,
+  ReferralAttributedSchema,
+  ReferralRewardedSchema,
+} from './referrals';
 
 export const AnyEventSchema = z.discriminatedUnion('type', [
   UserSignedUpSchema,
@@ -16,7 +20,9 @@ export const AnyEventSchema = z.discriminatedUnion('type', [
   ChargeFailedSchema,
   SubscriptionRenewedSchema,
   SubscriptionCancelledSchema,
+  ReferralCreatedSchema,
   ReferralAttributedSchema,
+  ReferralRewardedSchema,
 ]);
 
 export type AnyEvent = z.infer<typeof AnyEventSchema>;
