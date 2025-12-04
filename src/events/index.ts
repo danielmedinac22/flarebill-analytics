@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { UserSignedUpSchema } from './user';
+import { UserSignedUpSchema, UserTierChangedSchema } from './user';
 import {
   CheckoutStartedSchema,
   ChargeCompletedSchema,
@@ -15,6 +15,7 @@ import {
 
 export const AnyEventSchema = z.discriminatedUnion('type', [
   UserSignedUpSchema,
+  UserTierChangedSchema,
   CheckoutStartedSchema,
   ChargeCompletedSchema,
   ChargeFailedSchema,
