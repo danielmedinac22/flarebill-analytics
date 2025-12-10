@@ -1,8 +1,6 @@
 import { z } from 'zod';
-import { UserId, Cents, Currency, Timestamp } from '../schemas/common';
+import { UserId, Cents, Currency, PlanSlug, Timestamp } from '../schemas/common';
 import { EventContext } from '../schemas/context';
-
-const PlanSlug = z.enum(['free', 'pro', 'enterprise']);
 
 export const CheckoutStartedSchema = z.object({
   type: z.literal('checkout.started'),
