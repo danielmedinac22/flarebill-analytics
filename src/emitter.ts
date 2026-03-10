@@ -1,5 +1,6 @@
 import { AnyEventSchema, type AnyEvent } from './events';
-import { AnalyticsValidationError, EmitterError } from './errors';
+import { parseOrThrow } from './validators';
+import { EmitterError } from './errors';
 import { consoleSink, type Sink } from './sinks/console';
 
 export interface EmitterOptions {
@@ -15,29 +16,23 @@ export interface Emitter {
 export function createEmitter(opts: EmitterOptions = {}): Emitter {
   const sink = opts.sink ?? consoleSink;
 
-  function validateAndWrite(event: unknown, type?: string): void {
-    const parsed = AnyEventSchema.safeParse(event);
-    if (!parsed.success) {
-      throw new AnalyticsValidationError(
-        `invalid analytics event${type ? ` (${type})` : ''}: ${parsed.error.message}`,
-        parsed.error.issues,
-        type,
-      );
-    }
+  function emit(event: AnyEvent): void {
+    const parsed = parseOrThrow(AnyEventSchema, event, (event as { type?: string }).type);
     try {
-      sink.write(parsed.data);
+      sink.write(parsed);
     } catch (err) {
       throw new EmitterError('sink write failed', err);
     }
   }
 
-  function emit(event: AnyEvent): void {
-    validateAndWrite(event, (event as { type?: string }).type);
-  }
-
   function emitUnsafe(event: unknown): void {
     const type = (event as { type?: string } | null)?.type;
-    validateAndWrite(event, type);
+    const parsed = parseOrThrow(AnyEventSchema, event, type);
+    try {
+      sink.write(parsed);
+    } catch (err) {
+      throw new EmitterError('sink write failed', err);
+    }
   }
 
   return { emit, emitUnsafe };
