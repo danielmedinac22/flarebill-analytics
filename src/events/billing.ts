@@ -24,20 +24,41 @@ export const CheckoutCompletedSchema = z.object({
     subscriptionId: z.string().min(1),
     amountCents: Cents,
     currency: Currency,
+    referralDiscountCents: Cents.optional(),
+    discountSource: z.literal('referral_first_charge').optional(),
+    referralCode: z.string().min(1).optional(),
   }),
 });
+
+const ChargeCompletedFirstPayloadSchema = z.object({
+  userId: UserId,
+  chargeId: z.string().min(1),
+  amountCents: Cents,
+  currency: Currency,
+  type: z.literal('first'),
+  referralDiscountCents: Cents.optional(),
+  discountSource: z.literal('referral_first_charge').optional(),
+  referralCode: z.string().min(1).optional(),
+});
+
+const ChargeCompletedRecurringPayloadSchema = z
+  .object({
+    userId: UserId,
+    chargeId: z.string().min(1),
+    amountCents: Cents,
+    currency: Currency,
+    type: z.literal('recurring'),
+  })
+  .strict();
 
 export const ChargeCompletedSchema = z.object({
   type: z.literal('charge.completed'),
   occurredAt: Timestamp,
   context: EventContext,
-  payload: z.object({
-    userId: UserId,
-    chargeId: z.string().min(1),
-    amountCents: Cents,
-    currency: Currency,
-    type: z.enum(['first', 'recurring']),
-  }),
+  payload: z.discriminatedUnion('type', [
+    ChargeCompletedFirstPayloadSchema,
+    ChargeCompletedRecurringPayloadSchema,
+  ]),
 });
 
 export const ChargeFailedSchema = z.object({
@@ -78,9 +99,19 @@ export const SubscriptionCancelledSchema = z.object({
   }),
 });
 
+export const AnyEventSchema = z.discriminatedUnion('type', [
+  CheckoutStartedSchema,
+  CheckoutCompletedSchema,
+  ChargeCompletedSchema,
+  ChargeFailedSchema,
+  SubscriptionRenewedSchema,
+  SubscriptionCancelledSchema,
+]);
+
 export type CheckoutStarted = z.infer<typeof CheckoutStartedSchema>;
 export type CheckoutCompleted = z.infer<typeof CheckoutCompletedSchema>;
 export type ChargeCompleted = z.infer<typeof ChargeCompletedSchema>;
 export type ChargeFailed = z.infer<typeof ChargeFailedSchema>;
 export type SubscriptionRenewed = z.infer<typeof SubscriptionRenewedSchema>;
 export type SubscriptionCancelled = z.infer<typeof SubscriptionCancelledSchema>;
+export type AnyEvent = z.infer<typeof AnyEventSchema>;
